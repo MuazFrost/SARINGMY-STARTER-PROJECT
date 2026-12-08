@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SARINGMY — Scam &amp; Phishing Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <a class="brand" href="#top" aria-label="SARINGMY, ke bahagian utama">
+      <b>S</b>
+      <span>
+        SARING<span>MY</span>
+        <small>THREAT INTELLIGENCE</small>
+      </span>
+    </a>
+
+    <nav class="nav-menu" aria-label="Menu dashboard">
+      <p class="nav-label">WORKSPACE</p>
+      <a class="nav active" href="#top"><span aria-hidden="true">◈</span> Overview</a>
+      <a class="nav" href="#scanner"><span aria-hidden="true">⌕</span> Threat Scanner</a>
+      <a class="nav" href="#history"><span aria-hidden="true">◷</span> Scan History</a>
+    </nav>
+
+    <div class="side-bottom">
+      <span aria-hidden="true">●</span> Detection engine online
+      <small>Prototype v1.0</small>
+    </div>
+  </aside>
+
+  <main id="top">
+    <header class="page-header">
+      <div>
+        <small>MALAYSIA CYBER SAFETY</small>
+        <h1>Security Overview</h1>
+      </div>
+      <span class="live"><span aria-hidden="true">●</span> SYSTEM ACTIVE</span>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <small>YOUR DIGITAL SAFETY COMPANION</small>
+        <h2 id="hero-title">Think before you click.</h2>
+        <p>Semak mesej dan pautan mencurigakan sebelum mengambil tindakan.</p>
+      </div>
+      <div class="shield" aria-hidden="true">✓</div>
+    </section>
+
+    <section class="stats" aria-label="Ringkasan imbasan">
+      <article>
+        <small>Total scans</small>
+        <strong>{{ total }}</strong>
+        <span>Analisis dijalankan</span>
+      </article>
+      <article>
+        <small>High-risk findings</small>
+        <strong>{{ high }}</strong>
+        <span>Skor risiko 50 ke atas</span>
+      </article>
+      <article>
+        <small>Detection status</small>
+        <strong class="green">Active</strong>
+        <span>Rule engine tersedia</span>
+      </article>
+    </section>
+
+    <section id="scanner" aria-labelledby="scanner-title">
+      <div class="section-head">
+        <div>
+          <small>ANALYSIS CENTER</small>
+          <h2 id="scanner-title">Threat Scanner</h2>
+          <p>Masukkan mesej atau URL untuk pemeriksaan.</p>
+        </div>
+        <span class="privacy-label">PRIVATE ANALYSIS</span>
+      </div>
+
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Jenis imbasan">
+          <button class="tab active" type="button" role="tab" aria-selected="true" data-type="message">Message analysis</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-type="url">URL scanner</button>
+        </div>
+
+        <label id="input-label" for="scan-input">PASTE SUSPICIOUS MESSAGE</label>
+        <textarea id="scan-input" maxlength="5000" placeholder="Contoh: Tahniah! Anda memenangi hadiah. Klik pautan ini dan masukkan OTP anda..."></textarea>
+
+        <div class="input-meta">
+          <span id="char-count">0 / 5000</span>
+          <span>Jangan masukkan OTP atau kata laluan sebenar.</span>
+        </div>
+
+        <div class="actions">
+          <small>Input disimpan dalam sejarah imbasan demo.</small>
+          <button id="scan-button" type="button">Analyze threat</button>
+        </div>
+        <p id="error-message" role="alert"></p>
+      </div>
+
+      <div id="result-card" class="panel hidden" aria-live="polite">
+        <div class="section-head result-head">
+          <h3>Analysis completed</h3>
+          <b id="result-level" class="risk-badge">LOW RISK</b>
+        </div>
+
+        <div class="result-grid">
+          <div class="score">
+            <div class="ring" id="score-ring"><strong id="score-value">0</strong></div>
+            <small>RISK SCORE / 100</small>
+          </div>
+
+          <div>
+            <h4>Detection findings</h4>
+            <ul id="reason-list"></ul>
+            <div class="advice">
+              <b>Recommended action</b>
+              <p id="advice-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <p class="disclaimer">Penilaian heuristik prototaip, bukan pengesahan muktamad bahawa kandungan itu scam atau selamat.</p>
+      </div>
+    </section>
+
+    <section id="history" aria-labelledby="history-title">
+      <div class="section-head">
+        <div>
+          <small>ACTIVITY LOG</small>
+          <h2 id="history-title">Recent scans</h2>
+        </div>
+        <button id="refresh-history" class="refresh" type="button">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">TYPE</th>
+              <th scope="col">CONTENT PREVIEW</th>
+              <th scope="col">RISK</th>
+              <th scope="col">DATE</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            {% for item in recent %}
+            <tr>
+              <td>{{ 'URL' if item.scan_type == 'url' else 'MESSAGE' }}</td>
+              <td>{{ item.content[:70] }}</td>
+              <td><b class="risk-{{ item.level|lower }}">{{ item.level }}</b></td>
+              <td>{{ item.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4">Belum ada imbasan. Cuba analisis pertama anda.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 SARINGMY · Built for a safer digital Malaysia</span>
+      <span>Prototype — not a certified security product</span>
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
